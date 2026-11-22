@@ -34,92 +34,78 @@
   button { font-family: inherit; color: inherit; }
   button:focus-visible, select:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
-  /* TOP BAR */
+  /* TOP BAR: header + race control strip, fixed above every tab */
+  #topbar { flex: none; position: relative; z-index: 60; background: var(--bg0); }
   #header {
-    flex: none; position: relative; z-index: 3; display: flex; align-items: center; gap: 12px;
-    padding: 12px 16px 10px; padding-top: calc(12px + env(safe-area-inset-top));
+    padding: 10px 16px 8px; padding-top: calc(10px + env(safe-area-inset-top));
     background: radial-gradient(60% 90% at 12% -20%, rgba(86,120,255,.24), transparent 70%), radial-gradient(50% 80% at 100% -10%, rgba(190,90,255,.15), transparent 70%), var(--bg0);
   }
-  .session { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .hdr-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .session { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; }
   .session .names { min-width: 0; }
-  .session .s-title { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .session .s-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; min-height: 14px; }
-  .session svg { flex: none; }
+  .session .s-title { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session .s-sub { display: block; font-size: 13px; color: var(--dim); margin-top: 3px; min-height: 16px; font-variant-numeric: tabular-nums; }
+  .s-sub .sep { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--muted); margin: 0 8px; vertical-align: middle; }
+  .session svg { flex: none; margin-top: 9px; }
   .session select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; font-family: inherit; cursor: pointer; }
-  .compact-control {
-    height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2);
-    font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 7px; cursor: pointer;
-  }
-  .compact-control i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
-  .compact-control:active { background: var(--bg3); }
-  .compact-control:disabled { opacity: .5; }
-  .download-meter { font-size: 11px; color: var(--muted); min-width: 44px; text-align: right; }
+  .laps-box { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+  .laps-lab { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+  .lap-counter { font-variant-numeric: tabular-nums; }
+  .lap-counter .lapno { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .lap-counter .laptot { font-size: 14px; color: var(--muted); font-weight: 500; }
 
-  #error { position: fixed; top: 64px; left: 12px; right: 12px; z-index: 60; display: none; background: rgba(255,92,92,0.95); color: #fff; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  /* race progress: > / = on the left, speed on the right, no button shapes */
+  .hdr-prog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .ctl { flex: none; background: none; border: 0; padding: 0 6px; min-width: 32px; height: 32px; font-size: 18px; font-weight: 700; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ctl:disabled { opacity: .35; }
+  #sliderWrap { position: relative; flex: 1; height: 24px; }
+  .rail { position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  .rail .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: #ff2b2b; }
+  .thumb { position: absolute; top: 5px; left: 0; width: 3px; height: 14px; margin-left: -1px; border-radius: 2px; background: var(--text); pointer-events: none; }
+  #slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
+  #slider::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 24px; }
+  #slider::-moz-range-thumb { width: 2px; height: 24px; border: 0; }
+
+  /* weather row */
+  .hdr-wx { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .hdr-wx b { color: var(--text); font-weight: 600; margin-left: 3px; }
+  .wx-sep { flex: none; width: 3px; height: 3px; border-radius: 50%; background: var(--muted); opacity: .7; }
+  .wx-arrow { display: inline-block; font-size: 9px; color: var(--dim); }
+  .wx-sun { color: var(--amber); }
+  .wx-rain { color: #4aa3ff; }
+
+  /* race control strip */
+  #rcStrip { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; background: rgba(255,255,255,.06); border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; cursor: pointer; }
+  #rcStrip:disabled { opacity: .6; cursor: default; }
+  #rcStrip .rc-t { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #rcStrip .rc-m { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #rcStrip .rc-more { flex: none; color: var(--muted); }
+
+  #error { position: fixed; top: calc(var(--top-h, 120px) + 8px); left: 12px; right: 12px; z-index: 60; display: none; background: rgba(255,92,92,0.95); color: #fff; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
   #error.show { display: block; }
 
-  /* MAP STAGE: edge to edge, no card */
-  #mapContainer { flex: none; position: relative; height: clamp(380px, 50dvh, 460px); }
+  /* MAP STAGE: fills the space under the header */
+  #mapContainer { flex: 1; min-height: 0; position: relative; }
   #mapWrap { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(75% 65% at 50% 38%, var(--bg1) 0%, #04070d 70%, var(--bg0) 100%); }
-  #trackCanvas { position: absolute; left: 0; top: 36px; width: 100%; height: calc(100% - 144px); touch-action: manipulation; }
-  #mapEmpty { position: absolute; left: 0; right: 0; top: 36px; bottom: 108px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 20px; pointer-events: none; }
+  #trackCanvas { position: absolute; left: 0; top: 36px; width: 100%; height: calc(100% - 108px); touch-action: manipulation; }
+  #mapEmpty { position: absolute; left: 0; right: 0; top: 36px; bottom: 72px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 20px; pointer-events: none; }
   #progressWrap { position: absolute; top: 0; left: 0; right: 0; height: 3px; display: none; z-index: 8; }
   #progressWrap.show { display: block; }
   #progressBar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 
-  .lapbox { position: absolute; top: 12px; left: 16px; z-index: 6; }
-  .lap-row { display: flex; align-items: center; gap: 10px; min-height: 32px; }
-  .lap-counter { font-variant-numeric: tabular-nums; }
-  .lap-counter .lapno { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
-  .lap-counter .laptot { font-size: 14px; color: var(--muted); font-weight: 500; }
-  .round { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(6px); }
-  .round:active { background: var(--bg3); }
-  .round:disabled { opacity: .4; }
-  #statusLabel { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,.07); }
+  .lapbox { position: absolute; top: 10px; left: 16px; z-index: 6; }
+  #statusLabel { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,.07); }
   #statusLabel:empty { display: none; }
   #statusLabel::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-  .map-overlay-tr { position: absolute; top: 12px; right: 16px; display: none; text-align: right; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--muted); z-index: 5; pointer-events: none; }
-
-  #rcPopup { position: absolute; top: 8px; left: 12px; right: 12px; background: #ffffff; color: #333333; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; text-align: center; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-  #rcPopup.show { opacity: 1; }
-
-  /* RACE TIMELINE */
-  .tl { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; align-items: center; gap: 12px; padding: 0 16px; z-index: 6; }
-  .play { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--text); color: #000; display: grid; place-items: center; font-size: 15px; cursor: pointer; padding: 0; }
-  .play:disabled { opacity: .4; }
-  .tl-main { flex: 1; min-width: 0; }
-  .lapticks { position: relative; height: 14px; font-size: 10px; color: var(--muted); }
-  .lapticks span { position: absolute; transform: translateX(-50%); }
-  #sliderWrap { position: relative; height: 28px; margin-top: 0; }
-  .rail { position: absolute; left: 0; right: 0; top: 9px; height: 10px; border-radius: 999px; background: var(--bg3); }
-  .rail .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--dim); }
-  .thumb { position: absolute; top: 0; left: 0; width: 6px; height: 28px; margin-left: -3px; border-radius: 3px; background: var(--text); box-shadow: 0 0 0 3px rgba(0,0,0,.6), 0 0 14px rgba(238,241,248,.45); pointer-events: none; }
-  #slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
-  #slider::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 28px; }
-  #slider::-moz-range-thumb { width: 2px; height: 28px; border: 0; }
-  #sliderMarkers { position: relative; height: 5px; margin-top: 3px; pointer-events: none; }
-  .slider-marker { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 2px; }
-  .slider-marker.red { background: var(--err); }
-  .slider-marker.sc { background: var(--yellow); }
-  .slider-marker.vsc { background: var(--amber); }
-  .slider-marker.start { background: var(--text); width: 2px; min-width: 2px; }
-  .times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .speed { flex: none; height: 32px; min-width: 40px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2); font-size: 11px; font-weight: 600; cursor: pointer; }
-  .speed:active { background: var(--bg3); }
-
-  /* BOTTOM SHEET */
-  .sheet { position: relative; z-index: 4; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: -16px; background: var(--bg0); border-radius: 22px 22px 0 0; border-top: 1px solid var(--line); box-shadow: 0 -14px 28px rgba(0,0,0,.7); }
-  .grab { flex: none; width: 100%; height: 20px; background: none; border: 0; cursor: pointer; position: relative; }
-  .grab::after { content: ""; position: absolute; left: 50%; top: 8px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--bg3); }
-  .tabs { flex: none; display: flex; padding: 0 12px; border-bottom: 1px solid var(--line); }
-  .tab { flex: 1; padding: 11px 0 13px; background: none; border: 0; color: var(--muted); font-size: 13px; font-weight: 600; position: relative; cursor: pointer; }
-  .tab.active { color: var(--text); }
-  .tab.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+  .map-tools { position: absolute; left: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; gap: 6px; z-index: 6; }
+  .round { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(6px); }
+  .round:active { background: var(--bg3); }
+  .round:disabled { opacity: .4; }
 
   /* TIMING LIST */
   #mainTimingContainer { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 24px; }
-  .list-header-row { flex: none; display: grid; grid-template-columns: 22px 1fr 74px 40px 30px 66px; column-gap: 8px; padding: 10px 16px 8px; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .list-header-row { flex: none; display: grid; grid-template-columns: 22px 1fr 74px 40px 44px 66px; column-gap: 6px; padding: 10px 16px 8px; font-size: 11px; font-weight: 500; color: var(--muted); }
   .list-header-row span:nth-child(3), .list-header-row span:nth-child(6) { text-align: right; }
   .list-header-row span:nth-child(4), .list-header-row span:nth-child(5) { text-align: center; }
 
@@ -127,7 +113,7 @@
   .driver-row.highlighted { background: linear-gradient(90deg, rgba(86,120,255,.18), rgba(86,120,255,.03)); }
   .driver-row.stationary { opacity: 0.4; }
 
-  .row-main { display: grid; grid-template-columns: 22px 1fr 74px 40px 30px 66px; column-gap: 8px; align-items: center; }
+  .row-main { display: grid; grid-template-columns: 22px 1fr 74px 40px 44px 66px; column-gap: 6px; align-items: center; }
   .row-pos { font-size: 13px; font-weight: 600; color: var(--muted); }
   .driver-row:nth-child(-n+3) .row-pos { color: var(--text); }
   .row-driver { display: flex; align-items: center; gap: 9px; }
@@ -139,14 +125,13 @@
 
   .row-tyre { display: flex; align-items: center; justify-content: center; }
   .tyre-circle { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #555; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .row-laps { font-size: 13px; font-weight: 500; color: var(--dim); text-align: center; font-variant-numeric: tabular-nums; }
+  .row-pit { font-size: 13px; font-weight: 500; color: var(--dim); text-align: center; font-variant-numeric: tabular-nums; }
+  .row-pit.in { font-size: 10px; font-weight: 700; color: #000; background: var(--amber); border-radius: 999px; padding: 2px 0; }
   .row-best-wrap { display: flex; flex-direction: column; align-items: flex-end; }
   .row-best { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .row-last-lap { font-size: 10px; font-weight: 500; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .row-inpit { font-size: 10px; font-weight: 700; color: #000; background: var(--amber); border-radius: 999px; padding: 1px 7px; margin-top: 3px; display: none; }
-  .row-inpit.active { display: block; }
 
-  .row-sectors { display: grid; grid-template-columns: 44px 44px 44px 1fr; gap: 6px; padding: 4px 0 0 31px; align-items: center; }
+  .row-sectors { display: grid; grid-template-columns: 44px 44px 44px 1fr; gap: 6px; padding: 4px 0 0 28px; align-items: center; }
   .sector-time { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lap-total-time { font-size: 11px; font-weight: 600; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
   .sector-time.dimmed { opacity: 0.4; }
@@ -162,6 +147,7 @@
   .modal-box::before { content: ""; display: block; width: 38px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); margin: 9px auto 0; }
   .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 8px; }
   .modal-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .row-circle { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .modal-close { background: rgba(255,255,255,.08); border: none; color: var(--dim); width: 30px; height: 30px; border-radius: 50%; font-size: 14px; cursor: pointer; font-family: inherit; }
   .modal-tabs { display: flex; gap: 2px; margin: 2px 16px 8px; padding: 3px; background: rgba(255,255,255,.06); border-radius: 999px; }
   .modal-tab { flex: 1; font-size: 13px; font-weight: 600; padding: 8px 10px; border: none; background: none; color: var(--dim); cursor: pointer; border-radius: 999px; transition: all .2s; font-family: inherit; }
@@ -182,15 +168,15 @@
   .note.run { background: rgba(124,183,255,.14); color: #7cb7ff; }
 
   /* STINTS TAB */
-  .stint-bar-wrap { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-bottom: 16px; gap: 2px; }
-  .stint-bar-seg { height: 100%; }
+  .stint-bar-wrap { display: flex; height: 30px; border-radius: 8px; overflow: hidden; margin-bottom: 8px; gap: 2px; }
+  .stint-bar-seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; overflow: hidden; }
   .stint-item { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text); }
   .stint-item:last-child { border-bottom: none; }
   .stint-title { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
   .stint-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-bottom: 4px; }
 
   /* FULL PAGE OVERLAYS */
-  .overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 50; flex-direction: column; padding-top: env(safe-area-inset-top); }
+  .overlay { display: none; position: absolute; left: 0; right: 0; bottom: 0; top: var(--top-h, 170px); background: #000; z-index: 50; flex-direction: column; }
   .overlay.open { display: flex; }
   .overlay-header { display: flex; justify-content: space-between; align-items: center; padding: 16px; }
   .overlay-title { font-size: 20px; font-weight: 600; color: #fff; }
@@ -204,7 +190,7 @@
   .vs-text { font-size: 12px; color: #888; font-weight: 600; }
   
   .analysis-summary { padding: 0 16px 24px; font-size: 14px; line-height: 1.5; color: #ccc; }
-  .analysis-list { flex: 1; overflow-y: auto; padding: 0 16px 40px; }
+  .analysis-list { flex: 1; overflow-y: auto; padding: 0 16px 100px; }
   
   .analysis-header-row { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 10px; font-size: 12px; color: #888; }
   
@@ -235,7 +221,7 @@
   .analysis-detail-row span:last-child { width: 30%; text-align: right; }
 
   /* TRACK GAPS OVERLAY */
-  .tg-content { flex: 1; display: flex; flex-direction: column; padding: 0 16px 20px; }
+  .tg-content { flex: 1; display: flex; flex-direction: column; padding: 0 16px 72px; }
   .tg-selector { width: 100%; display: flex; align-items: center; background: transparent; border: 1px solid #fff; border-radius: 999px; padding: 12px 16px; cursor: pointer; gap: 10px; color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 20px; font-family: inherit; appearance: none; -webkit-appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center; }
   .tg-selector option { background: #000; }
   .tg-toggles { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
@@ -249,11 +235,11 @@
   #trackGapsCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* RC OVERLAY */
-  .rc-content { flex: 1; overflow-y: auto; padding: 20px; }
+  .rc-content { flex: 1; overflow-y: auto; padding: 8px 20px 100px; }
   .rc-section-title { font-size: 14px; font-weight: 600; color: #888; margin-top: 28px; margin-bottom: 12px; }
-  .rc-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 8px 0; }
+  .rc-row { display: flex; justify-content: flex-start; align-items: flex-start; gap: 14px; padding: 8px 0; }
   .rc-time { font-size: 13px; color: #666; white-space: nowrap; }
-  .rc-text { font-size: 15px; line-height: 1.4; color: #eee; }
+  .rc-text { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; color: #eee; }
 
   /* MANUAL PIT LOSS INPUT (sits in the overlay header row) */
   #manualPitLossWrap {
@@ -266,6 +252,18 @@
     font-size: 14px; text-align: center;
   }
 
+  /* FLOATING MENU: emoji only, no button shapes */
+  .fab { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: 44px; height: 44px; z-index: 80; }
+  .fab-btn { background: none; border: 0; padding: 0; margin: 0; width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; line-height: 1; cursor: pointer; opacity: .92; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(255,255,255,.45)); transition: transform .15s ease, opacity .15s ease; }
+  .fab-btn:active { transform: scale(.88); }
+  .fab-btn.active { opacity: 1; transform: scale(1.18); }
+  .fab-main { position: absolute; inset: 0; opacity: 1; }
+  .fab-side .fab-btn { width: 38px; }
+  .fab-side { position: absolute; top: 0; display: none; }
+  .fab-left { right: 100%; }
+  .fab-right { left: 100%; }
+  .fab.open .fab-side { display: flex; }
+
   @keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
   @keyframes fadeIn { from{opacity:0}to{opacity:1} }
   @keyframes slideUp { from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1} }
@@ -274,14 +272,39 @@
 <body>
 
 <div id="app">
-<div id="header">
-  <div class="session">
-    <span class="names"><span class="s-title" id="sessionTitle">Loading…</span><span class="s-sub" id="sessionSub"></span></span>
-    <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#a6b0c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <select id="sessionSelect" disabled aria-label="Choose session"><option>Loading…</option></select>
+<div id="topbar">
+  <div id="header">
+    <div class="hdr-top">
+      <div class="session">
+        <span class="names">
+          <span class="s-title" id="sessionTitle">Loading…</span>
+          <span class="s-sub"><span id="sessionSub"></span><i class="sep"></i><span id="timeDisplay">00:00:00</span></span>
+        </span>
+        <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#a6b0c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <select id="sessionSelect" disabled aria-label="Choose race"><option>Loading…</option></select>
+      </div>
+      <div class="laps-box" style="display:none">
+        <span class="laps-lab">LAPS</span>
+        <span id="lapCounter" class="lap-counter">0 / 0</span>
+      </div>
+    </div>
+    <div class="hdr-prog">
+      <button id="playBtn" class="ctl" disabled aria-label="Play or pause">&gt;</button>
+      <div id="sliderWrap">
+        <div class="rail"><div class="fill" id="railFill"></div></div>
+        <div class="thumb" id="railThumb"></div>
+        <input type="range" id="slider" min="0" max="100" value="0" step="0.1" disabled aria-label="Race progress">
+      </div>
+      <button id="speedBtn" class="ctl" aria-label="Playback speed">1×</button>
+    </div>
+    <div class="hdr-wx" id="weatherBox" style="display:none"></div>
+    <div id="lapTicks" hidden></div><div id="sliderMarkers" hidden></div><span id="dataMeter" hidden>0 KB</span>
   </div>
-  <button id="rcBtn" class="compact-control" disabled aria-label="Race control messages"><i></i>RC</button>
-  <span class="download-meter" id="dataMeter">0 KB</span>
+  <button id="rcStrip" disabled aria-label="All race control messages">
+    <span class="rc-t" id="rcTime"></span>
+    <span class="rc-m" id="rcMsg">Race control</span>
+    <span class="rc-more">›</span>
+  </button>
 </div>
 
 <div id="error"></div>
@@ -292,75 +315,32 @@
     <canvas id="trackCanvas"></canvas>
     <div id="mapEmpty">Select a session to draw the track</div>
 
-    <div class="lapbox">
-      <div class="lap-row">
-        <span id="lapCounter" class="lap-counter" style="display:none">0/0</span>
-        <button id="flipBtn" class="round" disabled aria-label="Flip map"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eef1f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
-        <button id="rotateBtn" class="round" disabled aria-label="Rotate map"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eef1f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></button>
-      </div>
-      <span id="statusLabel"></span>
+    <div class="lapbox"><span id="statusLabel"></span></div>
+
+    <div class="map-tools">
+      <button id="flipBtn" class="round" disabled aria-label="Flip map"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eef1f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+      <button id="rotateBtn" class="round" disabled aria-label="Rotate map"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eef1f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></button>
     </div>
-
-    <div class="map-overlay-tr" id="weatherBox"></div>
-
-    <div class="tl">
-      <button id="playBtn" class="play" disabled aria-label="Play or pause">▶</button>
-      <div class="tl-main">
-        <div class="lapticks" id="lapTicks"></div>
-        <div id="sliderWrap">
-          <div class="rail"><div class="fill" id="railFill"></div></div>
-          <div class="thumb" id="railThumb"></div>
-          <input type="range" id="slider" min="0" max="100" value="0" step="0.1" disabled aria-label="Playback position">
-        </div>
-        <div id="sliderMarkers"></div>
-        <div class="times"><span id="timeDisplay">00:00</span><span id="durationTicker">00:00</span></div>
-      </div>
-      <button id="speedBtn" class="speed" aria-label="Playback speed">1×</button>
-    </div>
-
-    <div id="rcPopup"></div>
   </div>
-</div>
-
-<section class="sheet">
-  <button class="grab" onclick="openTimingOverlay()" aria-label="Expand timing"></button>
-  <div class="tabs" role="tablist">
-    <button class="tab active" role="tab" aria-selected="true" onclick="document.getElementById('mainTimingContainer').scrollTo({top:0,behavior:'smooth'})">Timing</button>
-    <button class="tab" role="tab" aria-selected="false" onclick="openAnalysisOverlay()">Analysis</button>
-    <button class="tab" role="tab" aria-selected="false" onclick="openTrackGapsOverlay()">Track gaps</button>
-  </div>
-  <div class="list-header-row">
-    <span>Pos</span><span>Driver</span><span>Gap</span><span>Tyre</span><span>Laps</span><span>Best</span>
-  </div>
-  <div id="mainTimingContainer">
-    <div id="rankingsList"></div>
-  </div>
-</section>
 </div>
 
 <!-- TIMING OVERLAY (Expandable) -->
 <div id="timingOverlay" class="overlay">
   <div class="overlay-header">
     <span class="overlay-title">Timing</span>
-    <button class="overlay-close" onclick="closeTimingOverlay()">✕</button>
   </div>
   <div class="list-header-row">
-    <span>Pos</span><span>Driver</span><span>Gap</span><span>Tyre</span><span>Laps</span><span>Best</span>
+    <span>Pos</span><span>Driver</span><span>Gap</span><span>Tyre</span><span>Pit</span><span>Best</span>
   </div>
-  <div id="overlayRankingsList" style="flex:1; overflow-y:auto; padding-bottom:20px;"></div>
+  <div id="overlayRankingsList" style="flex:1; overflow-y:auto; padding-bottom:100px;"></div>
 </div>
 
-<!-- ANALYSIS OVERLAY -->
+<!-- DUELS OVERLAY -->
 <div id="analysisOverlay" class="overlay">
   <div class="overlay-header">
-    <span class="overlay-title">Analysis</span>
-    <button class="overlay-close" onclick="closeAnalysisOverlay()">✕</button>
+    <span class="overlay-title">Duels</span>
   </div>
-  <div class="analysis-selector-wrap">
-    <select id="analysisDriver1" class="analysis-selector"></select>
-    <span class="vs-text">VS</span>
-    <select id="analysisDriver2" class="analysis-selector"></select>
-  </div>
+  <div style="padding:0 16px"><div id="duelDriverGrid" class="tg-grid"></div></div>
   <div class="analysis-summary" id="analysisSummary"></div>
   <div class="analysis-list" id="analysisResults"></div>
 </div>
@@ -368,13 +348,12 @@
 <!-- TRACK GAPS OVERLAY -->
 <div id="trackGapsOverlay" class="overlay">
   <div class="overlay-header">
-    <span class="overlay-title">Track gaps</span>
+    <span class="overlay-title">Gaps</span>
     <div id="manualPitLossWrap">
       <span>Pit loss</span>
       <input type="number" id="manualPitLoss" value="22.0" step="0.1">
       <span>s</span>
     </div>
-    <button class="overlay-close" onclick="closeTrackGapsOverlay()">✕</button>
   </div>
   <div class="tg-content">
     <div id="tgDriverGrid" class="tg-grid"></div>
@@ -398,6 +377,21 @@
     <button class="overlay-close" onclick="closeRCOverlay()">✕</button>
   </div>
   <div class="rc-content" id="rcResults"></div>
+</div>
+
+</div><!-- /#app -->
+
+<!-- FLOATING MENU -->
+<div id="fab" class="fab">
+  <div class="fab-side fab-left">
+    <button class="fab-btn active" data-tab="1" onclick="showTab(1)" aria-label="Track map">♾️</button>
+    <button class="fab-btn" data-tab="2" onclick="showTab(2)" aria-label="Timing">🟰</button>
+  </div>
+  <button id="fabToggle" class="fab-btn fab-main" aria-label="Menu" aria-expanded="false">⭕</button>
+  <div class="fab-side fab-right">
+    <button class="fab-btn" data-tab="3" onclick="showTab(3)" aria-label="Duels">✖️</button>
+    <button class="fab-btn" data-tab="5" onclick="showTab(5)" aria-label="Gaps">➖</button>
+  </div>
 </div>
 
 <!-- DRIVER MODAL -->
@@ -429,17 +423,17 @@
     mapEmpty: document.getElementById("mapEmpty"), playBtn: document.getElementById("playBtn"),
     slider: document.getElementById("slider"), sliderMarkers: document.getElementById("sliderMarkers"),
     flipBtn: document.getElementById("flipBtn"), rotateBtn: document.getElementById("rotateBtn"), 
-    rcBtn: document.getElementById("rcBtn"), speedBtn: document.getElementById("speedBtn"), lapTicks: document.getElementById("lapTicks"),
+    rcBtn: document.getElementById("rcStrip"), speedBtn: document.getElementById("speedBtn"), lapTicks: document.getElementById("lapTicks"),
     railFill: document.getElementById("railFill"), railThumb: document.getElementById("railThumb"),
     sessionTitle: document.getElementById("sessionTitle"), sessionSub: document.getElementById("sessionSub"),
     timeDisplay: document.getElementById("timeDisplay"), lapCounter: document.getElementById("lapCounter"), 
-    statusLabel: document.getElementById("statusLabel"), durationTicker: document.getElementById("durationTicker"), 
+    statusLabel: document.getElementById("statusLabel"), rcTime: document.getElementById("rcTime"), rcMsg: document.getElementById("rcMsg"), 
     progressWrap: document.getElementById("progressWrap"), progressBar: document.getElementById("progressBar"), 
-    rankingsList: document.getElementById("rankingsList"), rcPopup: document.getElementById("rcPopup"), 
+    rankingsList: document.getElementById("overlayRankingsList"), 
     driverModal: document.getElementById("driverModal"), modalTitle: document.getElementById("modalTitle"), 
     modalBody: document.getElementById("modalBody"), 
     timingOverlay: document.getElementById("timingOverlay"),
-    overlayRankingsList: document.getElementById("overlayRankingsList"),
+    overlayRankingsList: null,   // one timing list now (tab 2)
     analysisOverlay: document.getElementById("analysisOverlay"),
     rcOverlay: document.getElementById("rcOverlay"), trackGapsOverlay: document.getElementById("trackGapsOverlay"),
     trackGapsCanvas: document.getElementById("trackGapsCanvas"), manualPitLoss: document.getElementById("manualPitLoss")
@@ -456,7 +450,8 @@
     segments: [], qEndT: {},
     activeRC: null, rcTimeout: null, lastFlagState: null,
     currentModalDriver: null, currentModalTab: 'laps', raceStartT: null,
-    tgCondition: 'green', tgDriver: null, _stuck: {}, speed: 1, order: [], expandedAnalysisLap: null
+    tgCondition: 'green', tgDriver: null, _stuck: {}, speed: 1, order: [], expandedAnalysisLap: null,
+    lapTimeDrivers: [], duelDrivers: null, lapsByDriver: {}, _rcIdx: -2, _rcLen: -1, tab: 1
   };
   
   var animationId = null;
@@ -464,8 +459,10 @@
   var baseCtx = baseCanvas.getContext("2d");
   var resizeTimer = null;
   var lastTapTime = 0, lastTapTarget = null;
+  var MAX_LAP_LABELS = 4;   // drivers who can show a running lap time on the map
+  var LAP_TIME_SEP = ".";   // separator before the hundredths in the running lap time (1:23.45); set to ":" for 1:23:45
 
-  window.openTimingOverlay = function() { els.timingOverlay.classList.add("open"); renderRankings(); };
+  window.openTimingOverlay = function() { els.timingOverlay.classList.add("open"); updateRankings(); };
   window.closeTimingOverlay = function() { els.timingOverlay.classList.remove("open"); };
   
   window.openAnalysisOverlay = function() { els.analysisOverlay.classList.add("open"); initAnalysis(); };
@@ -487,6 +484,31 @@
   };
 
   els.manualPitLoss.addEventListener("input", renderTrackGaps);
+
+  // Floating menu: tab 1 Track, 2 Timing, 3 Duels, 5 Gaps
+  var fabEl = document.getElementById("fab"), fabToggle = document.getElementById("fabToggle");
+  function setFab(open) {
+    fabEl.classList.toggle("open", open);
+    fabToggle.textContent = open ? "❌" : "⭕";
+    fabToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  fabToggle.addEventListener("click", function() { setFab(!fabEl.classList.contains("open")); });
+  window.showTab = function(n) {
+    closeTimingOverlay(); closeAnalysisOverlay(); closeTrackGapsOverlay(); closeRCOverlay();
+    if (n === 2) openTimingOverlay();
+    else if (n === 3) openAnalysisOverlay();
+    else if (n === 5) openTrackGapsOverlay();
+    state.tab = n;
+    document.querySelectorAll(".fab-btn[data-tab]").forEach(b => b.classList.toggle("active", Number(b.dataset.tab) === n));
+    setFab(false);
+  };
+
+  // Overlays start just below the fixed header, so measure it
+  var topbarEl = document.getElementById("topbar");
+  function syncTopH() { document.documentElement.style.setProperty("--top-h", topbarEl.offsetHeight + "px"); }
+  syncTopH();
+  if (window.ResizeObserver) new ResizeObserver(syncTopH).observe(topbarEl);
+  window.addEventListener("resize", syncTopH);
 
   function addBytes(len) { state.bytesDownloaded += len; updateMeter(); }
   function updateMeter() {
@@ -515,16 +537,19 @@
     if (!wx || !wx.length) { box.style.display = "none"; return; }
     var t = state.currentTime, lo = 0, hi = wx.length - 1;
     while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (wx[mid].t <= t) lo = mid; else hi = mid - 1; }
-    if (state._wxIdx === lo && box.style.display === "block") return;
+    if (state._wxIdx === lo && box.style.display === "flex") return;
     state._wxIdx = lo;
     var w = wx[lo];
-    var f = (v, d) => (v === null || v === undefined || isNaN(v)) ? "–" : Number(v).toFixed(d);
-    var wind = (w.wind_speed === null || w.wind_speed === undefined) ? "–" : (w.wind_speed * 3.6).toFixed(0);  // m/s -> km/h
-    var rain = w.rainfall ? ' · <span style="color:#4aa3ff;font-weight:700">RAIN</span>' : "";
-    box.innerHTML = "<div>Track " + f(w.track_temperature, 1) + "°C</div>" +
-                    "<div>Air " + f(w.air_temperature, 1) + "°C · " + f(w.humidity, 0) + "%</div>" +
-                    "<div>Wind " + wind + " km/h" + rain + "</div>";
-    box.style.display = "block";
+    var n = (v, d) => (v === null || v === undefined || isNaN(v)) ? "–" : Number(v).toFixed(d);
+    var dir = (w.wind_direction === null || w.wind_direction === undefined || isNaN(w.wind_direction)) ? 0 : w.wind_direction;
+    var sep = '<i class="wx-sep"></i>';
+    box.innerHTML =
+      '<span>TRACK<b>' + n(w.track_temperature, 0) + '°</b></span>' + sep +
+      '<span>AIR<b>' + n(w.air_temperature, 0) + '°</b></span>' + sep +
+      '<span>HUM<b>' + n(w.humidity, 0) + '%</b></span>' + sep +
+      '<span><span class="wx-arrow" style="transform:rotate(' + dir + 'deg)">▼</span><b>' + n(w.wind_speed, 0) + 'm/s</b></span>' + sep +
+      (w.rainfall ? '<span><span class="wx-rain">☂</span><b>Rain</b></span>' : '<span><span class="wx-sun">☀</span><b>Clear</b></span>');
+    box.style.display = "flex";
   }
 
   function updateRail() {
@@ -557,24 +582,24 @@
 
   function updateTimeDisplay() {
     updateWeather();
-    var now = new Date(state.sessionStartMs + state.currentTime * 1000);
-    var fmt = d => (d.getHours()<10?"0":"") + d.getHours() + ":" + (d.getMinutes()<10?"0":"") + d.getMinutes();
-    els.timeDisplay.textContent = fmt(now);
-    
-    var elapsed = Math.floor(state.currentTime);
-    var m = Math.floor(elapsed / 60), s = elapsed % 60;
-    els.durationTicker.textContent = (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+    // race clock: time since lights out (or since the start of the data for other sessions)
+    var base = (state.sessionType === "race" && state.raceStartT !== null) ? state.raceStartT : 0;
+    var elapsed = Math.max(0, Math.floor(state.currentTime - base));
+    var hh = Math.floor(elapsed / 3600), mm = Math.floor((elapsed % 3600) / 60), ss = elapsed % 60;
+    var clock = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    if (els.timeDisplay.textContent !== clock) els.timeDisplay.textContent = clock;
     
     var maxLap = 0;
     state.laps.forEach(l => {
       var lt = l._t_start;
       if (state.currentTime >= lt && l.lap_number > maxLap) maxLap = l.lap_number;
     });
-    if (maxLap > 0) {
-      els.lapCounter.style.display = "inline-block";
-      els.lapCounter.innerHTML = '<span class="lapno">' + maxLap + '</span><span class="laptot">/' + (state.sessionResult.length > 0 ? state.sessionResult[0].number_of_laps : "?") + '</span>';
+    var lapBox = els.lapCounter.parentNode;
+    if (maxLap > 0 && state.sessionType === "race") {
+      lapBox.style.display = "flex";
+      els.lapCounter.innerHTML = '<span class="lapno">' + maxLap + '</span><span class="laptot"> / ' + (state.sessionResult.length > 0 ? state.sessionResult[0].number_of_laps : "?") + '</span>';
     } else {
-      els.lapCounter.style.display = "none";
+      lapBox.style.display = "none";
     }
     
     var status = getTrackStatus(state.currentTime);
@@ -583,6 +608,7 @@
     
     els.slider.value = state.currentTime;
     updateRail();
+    updateRCStrip();
   }
 
   function getContrastColor(hex) {
@@ -645,13 +671,15 @@
     state.q1Ended = false; state.q2Ended = false; state.q1Eliminated = []; state.q2Eliminated = [];
     state.segments = []; state.qEndT = {};
     state.lastFlagState = null; state.raceStartT = null; closeModal();
+    state.lapTimeDrivers = []; state.duelDrivers = null; state.lapsByDriver = {}; state._rcIdx = -2; state._rcLen = -1;
+    els.lapCounter.parentNode.style.display = "none"; updateRCStrip();
     updateMeter();
     els.playBtn.disabled = true; els.flipBtn.disabled = true; els.rotateBtn.disabled = true; els.slider.disabled = true; els.rcBtn.disabled = true;
     els.mapEmpty.style.display = "flex"; els.mapEmpty.textContent = "Loading data…";
     els.rankingsList.innerHTML = ""; els.progressWrap.classList.add("show"); els.progressBar.style.width = "0%";
     els.sliderMarkers.innerHTML = "";
     var sMeta = state.allSessions.find(x => String(x.session_key) === String(key));
-    if (sMeta) { els.sessionTitle.textContent = ((sMeta.year || "") + " " + (sMeta.meeting_name || "")).trim(); els.sessionSub.textContent = sMeta.session_name || ""; }
+    if (sMeta) { els.sessionTitle.textContent = (sMeta.meeting_name || "").trim(); els.sessionSub.textContent = sMeta.session_name || ""; }
     els.sessionSelect.value = key;
     
     Promise.all([
@@ -680,6 +708,7 @@
         state.sessionLength = (new Date(meta.date_end).getTime() - state.sessionStartMs) / 1000;
       }
 
+      state.raceControl.forEach(m => { m._t = (new Date(m.date).getTime() - state.sessionStartMs) / 1000; });
       state.weather = (Array.isArray(results[7]) ? results[7] : [])
         .filter(x => x && x.date)
         .map(x => Object.assign({}, x, { t: (new Date(x.date).getTime() - state.sessionStartMs) / 1000 }))
@@ -823,6 +852,9 @@
       function finish() {
         els.progressWrap.classList.remove("show"); els.mapEmpty.style.display = "none";
         els.playBtn.disabled = false; els.flipBtn.disabled = false; els.rotateBtn.disabled = false; els.slider.disabled = false; els.rcBtn.disabled = false;
+        state.lapsByDriver = {};
+        state.laps.forEach(l => { if (l._t_start === undefined || l._t_start === null) return; (state.lapsByDriver[l.driver_number] = state.lapsByDriver[l.driver_number] || []).push(l); });
+        Object.keys(state.lapsByDriver).forEach(k => state.lapsByDriver[k].sort((a, b) => a.lap_number - b.lap_number));
         state.currentTime = 0; updateTimeDisplay(); renderLapTicks();
         renderRankings(); prepareBackground(); drawCars(); updateRankings();
       }
@@ -846,11 +878,10 @@
               <span class="row-gap-bot" id="gap-bot-${dn}"></span>
             </div>
             <div class="row-tyre"><div class="tyre-circle" id="tyre-${dn}" style="display:none"></div></div>
-            <div class="row-laps" id="laps-${dn}"></div>
+            <div class="row-pit" id="pit-${dn}"></div>
             <div class="row-best-wrap">
               <div class="row-best" id="best-${dn}"></div>
               <div class="row-last-lap" id="lastlap-${dn}"></div>
-              <div class="row-inpit" id="inpit-${dn}">In pit</div>
             </div>
           </div>
           <div class="row-sectors">
@@ -869,21 +900,6 @@
   function updateRankings() {
     if (!state.drivers || Object.keys(state.drivers).length === 0) return;
     var t = state.currentTime, driversData = [];
-
-    var rcInWindow = state.raceControl.filter(m => {
-      var mt = (new Date(m.date).getTime() - state.sessionStartMs)/1000;
-      return mt <= t && mt > t - 0.5;
-    });
-    if (rcInWindow.length > 0) {
-      var m = rcInWindow[0];
-      if (m.message !== state.activeRC) {
-        state.activeRC = m.message;
-        els.rcPopup.textContent = m.message;
-        els.rcPopup.className = "show";
-        clearTimeout(state.rcTimeout);
-        state.rcTimeout = setTimeout(() => els.rcPopup.classList.remove("show"), 4000);
-      }
-    }
 
     // Qualifying segment maths (stateless, so scrubbing the slider back and forth stays correct)
     var segs = state.segments, segIdx = 0;
@@ -1056,12 +1072,19 @@
       
       setText("gap-top-" + dn, gapTop);
       setText("gap-bot-" + dn, gapBot);
-      setText("laps-" + dn, dd.completedLaps);
       setText("best-" + dn, dd.bestLap ? formatTime(dd.bestLap) : "");
       setText("lastlap-" + dn, dd.lastLapVal ? formatTime(dd.lastLapVal) : "");
       
-      var ipEl = document.getElementById("inpit-" + dn);
-      if (ipEl) ipEl.className = "row-inpit" + (dd.inPit ? " active" : "");
+      // Pit column: "In pit" while in the lane, otherwise the number of stops made so far
+      var pitEl = document.getElementById("pit-" + dn);
+      if (pitEl) {
+        var stArr = state.stints[dn] || [], pitTxt = "";
+        if (dd.inPit) pitTxt = "In pit";
+        else if (stArr.length) pitTxt = String(dd.curr ? Math.max(0, stArr.filter(st => st.lap_start <= dd.curr.lap_number).length - 1) : 0);
+        if (pitEl.textContent !== pitTxt) pitEl.textContent = pitTxt;
+        var pitCls = "row-pit" + (dd.inPit ? " in" : "");
+        if (pitEl.className !== pitCls) pitEl.className = pitCls;
+      }
       
       var tcEl = document.getElementById("tyre-" + dn);
       if (tcEl) {
@@ -1163,42 +1186,28 @@
     var driverLaps = state.laps.filter(l => l.driver_number === dn && l.date_start !== null && l._t_end <= currentT).sort((a,b) => a.lap_number - b.lap_number);
     
     if (state.currentModalTab === 'stints') {
-      var html = `<div class="stint-bar-wrap">`;
       var driverStints = state.stints[dn] || [];
       var maxLap = 0;
       driverLaps.forEach(l => { if (l.lap_number > maxLap) maxLap = l.lap_number; });
       if (maxLap === 0) maxLap = 1;
-      
-      driverStints.forEach(s => {
-        if (s.lap_start > maxLap) return;
-        var end = Math.min(s.lap_end || maxLap, maxLap);
-        var width = ((end - s.lap_start + 1) / maxLap) * 100;
-        var color = getTyreColor(s.compound);
-        html += `<div class="stint-bar-seg" style="width:${width}%; background:${color};" title="Lap ${s.lap_start}-${end}"></div>`;
+
+      var rows = [];
+      driverStints.forEach(st => {
+        if (st.lap_start > maxLap) return;
+        var end = Math.min(st.lap_end || maxLap, maxLap);
+        rows.push({ compound: st.compound, len: end - st.lap_start + 1 });
+      });
+
+      var html = `<div class="stint-bar-wrap">`;
+      rows.forEach(r => {
+        var col = getTyreColor(r.compound);
+        html += `<div class="stint-bar-seg" style="width:${(r.len / maxLap) * 100}%; background:${col}; color:${getContrastColor(col.replace('#', ''))}">${r.len}</div>`;
       });
       html += `</div>`;
-
-      driverStints.forEach(s => {
-        if (s.lap_start > maxLap) return;
-        var end = Math.min(s.lap_end || maxLap, maxLap);
-        
-        var stintLaps = driverLaps.filter(l => l.lap_number >= s.lap_start && l.lap_number <= end && l.lap_duration);
-        if (stintLaps.length < 2) return;
-        
-        var avg = stintLaps.reduce((a,b) => a + b.lap_duration, 0) / stintLaps.length;
-
-        html += `<div class="stint-item">
-          <div class="stint-title">
-            <span style="color:${getTyreColor(s.compound)}">${s.compound}</span>
-            <span>Laps ${s.lap_start}–${end}</span>
-          </div>
-          <div class="stint-meta">
-            <span>Avg: ${formatTime(avg)}</span>
-            <span>Age: ${s.tyre_age_at_start || 0} laps</span>
-          </div>
-        </div>`;
+      rows.forEach(r => {
+        html += `<div class="stint-item"><div class="stint-title"><span style="color:${getTyreColor(r.compound)}">${r.compound}</span><span>${r.len} ${r.len === 1 ? 'lap' : 'laps'}</span></div></div>`;
       });
-      
+
       els.modalBody.innerHTML = html;
       return;
     }
@@ -1255,21 +1264,24 @@
   function handleCanvasClick(e) {
     if (!state.transform || els.mapEmpty.style.display !== "none") return;
     var rect = els.canvas.getBoundingClientRect(), tx = e.clientX - rect.left, ty = e.clientY - rect.top;
-    
-    var hitDn = null;
-    var t = state.transform;
-    for (var i = Object.keys(state.drivers).length - 1; i >= 0; i--) {
-      var dn = Object.keys(state.drivers)[i], loc = getCarLocation(state.drivers[dn].data, state.currentTime);
-      if (!loc || (state._stuck[dn] && state._stuck[dn].v)) continue;
-      var pc = t.project(loc[0], loc[1]), cx = pc[0], cy = pc[1];
-      
-      if (Math.sqrt(Math.pow(tx - cx, 2) + Math.pow(ty - cy, 2)) < 22) { hitDn = parseInt(dn, 10); break; }
-    }
-    
+
+    // nearest car within reach (the dots are bigger now, so "last one wins" would pick the wrong car in a pack)
+    var hitDn = null, best = 24, t = state.transform;
+    Object.keys(state.drivers).forEach(dn => {
+      var loc = getCarLocation(state.drivers[dn].data, state.currentTime);
+      if (!loc || (state._stuck[dn] && state._stuck[dn].v)) return;
+      var pc = t.project(loc[0], loc[1]), d = Math.hypot(tx - pc[0], ty - pc[1]);
+      if (d < best) { best = d; hitDn = parseInt(dn, 10); }
+    });
+
     if (hitDn) {
-      var now = Date.now();
-      if (now - lastTapTime < 300 && lastTapTarget === hitDn) { toggleHighlight(hitDn); lastTapTime = 0; }
-      else { lastTapTime = now; lastTapTarget = hitDn; }
+      var i = state.lapTimeDrivers.indexOf(hitDn);
+      if (i !== -1) state.lapTimeDrivers.splice(i, 1);
+      else {
+        state.lapTimeDrivers.push(hitDn);
+        if (state.lapTimeDrivers.length > MAX_LAP_LABELS) state.lapTimeDrivers.shift();   // a 5th pick replaces the oldest
+      }
+      drawCars();
     }
   }
 
@@ -1372,6 +1384,30 @@
     return v;
   }
 
+  function formatRun(sec) {
+    if (sec === null) return "–:––";
+    var cs = Math.floor(sec * 100), m = Math.floor(cs / 6000), sc = Math.floor(cs / 100) % 60, c = cs % 100;
+    return m + ":" + (sc < 10 ? "0" : "") + sc + LAP_TIME_SEP + (c < 10 ? "0" : "") + c;
+  }
+
+  // Time since this driver's current lap began, plus the colour of the tyre they are on
+  function runningLap(dn, t) {
+    var arr = state.lapsByDriver[dn];
+    if (!arr || !arr.length) return null;
+    var curr = null, lapNo = null, el = 0;
+    for (var j = arr.length - 1; j >= 0; j--) { if (t >= arr[j]._t_start) { curr = arr[j]; break; } }
+    if (curr) {
+      lapNo = curr.lap_number; el = t - curr._t_start;
+      if (isFinite(curr._t_end) && curr._t_end > curr._t_start) el = Math.min(el, curr._t_end - curr._t_start);
+      else if (el > 300) return { sec: null, color: "#eef1f8" };   // retired / no further lap data
+    } else if (state.sessionType === "race" && state.raceStartT !== null && t >= state.raceStartT && arr[0].lap_number === 2) {
+      lapNo = 1; el = t - state.raceStartT;   // lap 1 has no start time in the data: count from lights out
+    } else return null;
+    var st = state.stints[dn] || [], comp = null;
+    for (var k = st.length - 1; k >= 0; k--) { if (lapNo >= st[k].lap_start && lapNo <= (st[k].lap_end || 999)) { comp = st[k].compound; break; } }
+    return { sec: Math.max(0, el), color: getTyreColor(comp) };
+  }
+
   function drawCars() {
     if (!state.outline || !state.transform) return;
     var ctx = els.canvas.getContext("2d"), t = state.transform, dpr = window.devicePixelRatio || 1;
@@ -1382,7 +1418,7 @@
     var maxLap = 0;
     state.laps.forEach(l => { if (state.currentTime >= l._t_end && l.lap_number > maxLap) maxLap = l.lap_number; });
 
-    var podium = (state.order || []).slice(0, 3), hl = state.highlightedDriver, plain = [], tagged = [];
+    var hl = state.highlightedDriver, picked = state.lapTimeDrivers, plain = [], tagged = [];
     for (var dn in state.drivers) {
       var car = state.drivers[dn], loc = getCarLocation(car.data, state.currentTime);
       if (!loc) continue;
@@ -1393,29 +1429,33 @@
       
       var pc = t.project(loc[0], loc[1]);
       var c = { dn: parseInt(dn, 10), car: car, x: pc[0], y: pc[1] };
-      if (c.dn === hl || podium.indexOf(c.dn) !== -1) tagged.push(c); else plain.push(c);
+      if (c.dn === hl || picked.indexOf(c.dn) !== -1) tagged.push(c); else plain.push(c);
     }
 
-    // Everyone is a small team-colour dot; the podium and the selected car also get a name tag
-    plain.forEach(c => {
-      ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#" + c.car.color; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#000"; ctx.stroke();
-    });
-    tagged.sort((a, b) => (a.dn === hl) - (b.dn === hl));   // selected car on top
-    tagged.forEach(c => {
-      var sel = c.dn === hl;
-      ctx.beginPath(); ctx.arc(c.x, c.y, sel ? 8 : 6.5, 0, Math.PI * 2);
+    // Every car is a team-colour dot carrying its driver number
+    function dot(c, r, ring, ringCol) {
+      ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
       ctx.fillStyle = "#" + c.car.color; ctx.fill();
-      ctx.lineWidth = sel ? 2.2 : 1.5; ctx.strokeStyle = sel ? "#fff" : "#000"; ctx.stroke();
-    });
+      ctx.lineWidth = ring; ctx.strokeStyle = ringCol; ctx.stroke();
+      ctx.fillStyle = getContrastColor(c.car.color);
+      ctx.font = "bold " + (r >= 10 ? 10 : 9) + "px 'Noto Sans Mono', monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(c.dn), c.x, c.y + 0.5);
+    }
+    plain.forEach(c => dot(c, 8.5, 1.2, "#000"));
+    tagged.sort((a, b) => (a.dn === hl) - (b.dn === hl));   // highlighted car on top
+    tagged.forEach(c => { var isHl = c.dn === hl; dot(c, isHl ? 11 : 10, isHl ? 2.2 : 1.6, isHl ? "#fff" : "rgba(255,255,255,.75)"); });
 
+    // Picked drivers get a label with their running lap time, coloured by tyre
     var placed = [];
     tagged.slice().reverse().forEach(c => {
-      var sel = c.dn === hl, text = c.car.acronym;
-      ctx.font = "bold 10.5px 'Noto Sans Mono', monospace";
+      if (picked.indexOf(c.dn) === -1) return;
+      var rl = runningLap(c.dn, state.currentTime);
+      var text = formatRun(rl ? rl.sec : null), col = rl ? rl.color : "#eef1f8";
+      ctx.font = "bold 11px 'Noto Sans Mono', monospace";
       var bw = ctx.measureText(text).width + 14, bh = 18;
       var dx = c.x - t.mid[0], dy = c.y - t.mid[1], d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-      var dist = 26, lx = c.x, ly = c.y;
+      var dist = 28, lx = c.x, ly = c.y;
       for (var tries = 0; tries < 8; tries++) {
         lx = Math.max(bw / 2 + 2, Math.min(t.cssW - bw / 2 - 2, c.x + dx * dist));
         ly = Math.max(bh / 2 + 2, Math.min(t.cssH - bh / 2 - 2, c.y + dy * dist));
@@ -1425,8 +1465,8 @@
       placed.push({ x: lx, y: ly, w: bw, h: bh });
       ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(lx, ly); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.stroke();
       ctx.beginPath(); tgRoundRect(ctx, lx - bw / 2, ly - bh / 2, bw, bh, 9);
-      ctx.fillStyle = sel ? "#eef1f8" : "rgba(0,0,0,.85)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.stroke();
-      ctx.fillStyle = sel ? "#000" : "#eef1f8"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(0,0,0,.85)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.stroke();
+      ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(text, lx, ly + 1);
     });
   }
@@ -1503,13 +1543,13 @@
     if (state.currentTime >= state.sessionLength) state.currentTime = 0; 
     state.playing = true; 
     state.lastFrameTime = 0; 
-    els.playBtn.textContent = "⏸"; 
+    els.playBtn.textContent = "="; 
     animationId = requestAnimationFrame(loop); 
   }
   
   function pausePlayback() { 
     state.playing = false; 
-    els.playBtn.textContent = "▶"; 
+    els.playBtn.textContent = ">"; 
     if (animationId) cancelAnimationFrame(animationId); 
   }
   
@@ -1542,7 +1582,7 @@
     drawCars(); 
   });
   
-  els.rcBtn.addEventListener("click", window.openRCOverlay);
+  els.rcBtn.addEventListener("click", () => { if (els.rcOverlay.classList.contains("open")) closeRCOverlay(); else openRCOverlay(); });
   els.speedBtn.addEventListener("click", () => {
     var steps = [1, 2, 4, 8, 16];
     state.speed = steps[(steps.indexOf(state.speed) + 1) % steps.length];
@@ -1554,19 +1594,31 @@
 
   // --- ANALYSIS TAB LOGIC ---
   function initAnalysis() {
-    var d1 = document.getElementById("analysisDriver1");
-    var d2 = document.getElementById("analysisDriver2");
-    if (!d1 || !d2) return; 
-
-    var opts = state.driverOrder.map(d => `<option value="${d.driver_number}">${state.drivers[d.driver_number].acronym}</option>`).join("");
-    d1.innerHTML = opts;
-    d2.innerHTML = opts;
-    if (state.driverOrder.length > 1) d2.selectedIndex = 1;
-    
-    d1.onchange = renderAnalysis;
-    d2.onchange = renderAnalysis;
+    var grid = document.getElementById("duelDriverGrid");
+    if (!grid) return;
+    var ids = Object.keys(state.drivers).sort((a, b) => state.drivers[a].acronym.localeCompare(state.drivers[b].acronym));
+    if (!ids.length) return;
+    if (!state.duelDrivers || state.duelDrivers.some(d => !state.drivers[d])) {
+      state.duelDrivers = state.driverOrder.slice(0, 2).map(d => d.driver_number);
+    }
+    grid.innerHTML = ids.map(id => `<button class="tg-drv" data-dn="${id}">${state.drivers[id].acronym}</button>`).join("");
+    grid.onclick = function(e) {
+      var b = e.target.closest(".tg-drv");
+      if (!b) return;
+      var dn = parseInt(b.dataset.dn, 10), i = state.duelDrivers.indexOf(dn);
+      if (i !== -1) state.duelDrivers.splice(i, 1);
+      else { state.duelDrivers.push(dn); if (state.duelDrivers.length > 2) state.duelDrivers.shift(); }   // a 3rd pick replaces the oldest
+      state.expandedAnalysisLap = null;
+      updateDuelGrid();
+      renderAnalysis();
+    };
     state.expandedAnalysisLap = null;
+    updateDuelGrid();
     renderAnalysis();
+  }
+
+  function updateDuelGrid() {
+    document.querySelectorAll("#duelDriverGrid .tg-drv").forEach(b => b.classList.toggle("active", (state.duelDrivers || []).indexOf(parseInt(b.dataset.dn, 10)) !== -1));
   }
 
   window.toggleAnalysisLap = function(lapNum) {
@@ -1576,10 +1628,10 @@
   };
 
   function renderAnalysis() {
-    var dn1 = parseInt(document.getElementById("analysisDriver1").value);
-    var dn2 = parseInt(document.getElementById("analysisDriver2").value);
-    if (!dn1 || !dn2 || dn1 === dn2) {
-      document.getElementById("analysisResults").innerHTML = `<div style="text-align:center; padding:20px; color:#888">Select two different drivers.</div>`;
+    var dn1 = (state.duelDrivers || [])[0], dn2 = (state.duelDrivers || [])[1];
+    if (!dn1 || !dn2) {
+      document.getElementById("analysisSummary").innerHTML = "";
+      document.getElementById("analysisResults").innerHTML = `<div style="text-align:center; padding:20px; color:#888">Pick two drivers.</div>`;
       return;
     }
 
@@ -1592,7 +1644,7 @@
     var d1Color = "#" + state.drivers[dn1].color;
     var d2Color = "#" + state.drivers[dn2].color;
     
-    document.getElementById("analysisSummary").innerHTML = `${state.drivers[dn1].acronym} vs ${state.drivers[dn2].acronym}`;
+    document.getElementById("analysisSummary").innerHTML = `<span style="color:${d1Color}">${state.drivers[dn1].acronym}</span> vs <span style="color:${d2Color}">${state.drivers[dn2].acronym}</span>`;
 
     var html = `<div class="analysis-header-row"><span>Lap</span><span>${state.drivers[dn1].acronym}</span><span>Gap</span><span>${state.drivers[dn2].acronym}</span></div>`;
 
@@ -1957,13 +2009,28 @@
     ctx.fillText(status, cx, cy + 20);
   }
 
+  // --- RACE CONTROL STRIP (under the header, on every tab) ---
+  function updateRCStrip() {
+    var t = state.currentTime, rc = state.raceControl, idx = -1;
+    for (var i = rc.length - 1; i >= 0; i--) { if (rc[i]._t <= t) { idx = i; break; } }
+    if (idx === state._rcIdx && rc.length === state._rcLen) return;
+    state._rcIdx = idx; state._rcLen = rc.length;
+    if (idx < 0) {
+      els.rcTime.textContent = "";
+      els.rcMsg.textContent = rc.length ? "No messages yet" : "Race control";
+    } else {
+      els.rcTime.textContent = new Date(rc[idx].date).toTimeString().slice(0, 8);
+      els.rcMsg.textContent = rc[idx].message || "";
+    }
+    if (els.rcOverlay.classList.contains("open")) renderRCOverlay();
+  }
+
   // --- RC OVERLAY LOGIC ---
   function renderRCOverlay() {
     var t = state.currentTime;
     var pastRC = state.raceControl.filter(m => (new Date(m.date).getTime() - state.sessionStartMs)/1000 <= t);
     
-    var last5 = pastRC.slice(-5).reverse();
-    var penalties = pastRC.filter(m => m.message && (m.message.includes("PENALTY") || m.message.includes("INVESTIGATION") || m.message.includes("NOTED"))).slice(-10).reverse();
+    var allMsgs = pastRC.slice().reverse();   // every message so far, newest first
     
     var blackFlags = {};
     pastRC.forEach(m => {
@@ -1974,19 +2041,10 @@
       }
     });
     
-    var html = `<div class="rc-section-title">Last 5 Messages</div>`;
-    if (last5.length === 0) html += `<div class="rc-text" style="color:#666; margin-bottom:16px;">No messages yet.</div>`;
+    var html = "";
+    if (allMsgs.length === 0) html += `<div class="rc-text" style="color:#666; margin-bottom:16px;">No messages yet.</div>`;
     else {
-      last5.forEach(m => {
-        var time = new Date(m.date).toTimeString().slice(0, 8);
-        html += `<div class="rc-row"><span class="rc-time">${time}</span><span class="rc-text">${m.message}</span></div>`;
-      });
-    }
-
-    html += `<div class="rc-section-title">Penalties & Investigations</div>`;
-    if (penalties.length === 0) html += `<div class="rc-text" style="color:#666; margin-bottom:16px;">None.</div>`;
-    else {
-      penalties.forEach(m => {
+      allMsgs.forEach(m => {
         var time = new Date(m.date).toTimeString().slice(0, 8);
         html += `<div class="rc-row"><span class="rc-time">${time}</span><span class="rc-text">${m.message}</span></div>`;
       });
