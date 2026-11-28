@@ -10,6 +10,8 @@ from pathlib import Path
 BASE = "https://api.openf1.org/v1"
 OUT_ROOT = Path("data")
 WINDOW_MINUTES = 10
+ANCHOR_LEAD = timedelta(minutes=2)   # replay starts this long before the first SESSION STARTED
+END_TAIL = timedelta(minutes=3)      # and ends this long after the last SESSION FINISHED
 MIN_GAP = 0.35
 _req_times = []
 
@@ -82,6 +84,10 @@ def main():
     loc_dir = out_dir / "location"
     loc_dir.mkdir(parents=True, exist_ok=True)
 
+    old_anchor = None
+    try: old_anchor = json.loads((out_dir / "meta.json").read_text()).get("loc_anchor_utc")
+    except Exception: pass
+
     print(f"=== session_key={session_key} ===")
     sessions, _ = fetch_all("sessions", session_key)
     if not sessions: sys.exit(1)
@@ -103,6 +109,7 @@ def main():
         "date_start": sess.get("date_start"), "date_end": sess.get("date_end"),
         "year": meeting.get("year"),
         "meeting_name": meeting.get("meeting_name") or meeting.get("circuit_short_name"),
+        "gmt_offset": sess.get("gmt_offset") or meeting.get("gmt_offset"),
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
 
@@ -113,16 +120,33 @@ def main():
     stints, _ = fetch_all("stints", session_key); (out_dir / "stints.json").write_text(json.dumps(stints))
     weather, _ = fetch_all("weather", session_key); (out_dir / "weather.json").write_text(json.dumps(weather))
 
+    def _parse(v): return datetime.fromisoformat(v.replace("Z", "+00:00"))
+
+    valid_rc = [m for m in race_control if m.get("date")]
+    starts, ends = [], []
+    for m in valid_rc:
+        text = (m.get("message") or "").upper().strip()
+        if text == "SESSION STARTED": starts.append(_parse(m["date"]))
+        elif text == "SESSION FINISHED": ends.append(_parse(m["date"]))
+
     start_dt, end_dt = None, None
-    if race_control:
-        valid_rc = [m for m in race_control if m.get("date")]
-        if valid_rc:
-            start_dt = datetime.fromisoformat(valid_rc[0]["date"].replace("Z", "+00:00"))
-            end_dt = datetime.fromisoformat(valid_rc[-1]["date"].replace("Z", "+00:00"))
-    if not start_dt:
-        try: start_dt = datetime.fromisoformat(sess["date_start"].replace("Z", "+00:00"))
-        except: start_dt = datetime(1970, 1, 1, tzinfo=timezone.utc)
-    if not end_dt: end_dt = start_dt + timedelta(hours=3)
+    if starts: start_dt = min(starts) - ANCHOR_LEAD
+    if ends: end_dt = max(ends) + END_TAIL
+    if start_dt is None:                      # fallbacks: first lap, first message, scheduled start
+        lap_starts = [_parse(l["date_start"]) for l in laps if l.get("date_start")]
+        if lap_starts: start_dt = min(lap_starts) - ANCHOR_LEAD
+    if start_dt is None and valid_rc: start_dt = _parse(valid_rc[0]["date"])
+    if start_dt is None:
+        try: start_dt = _parse(sess["date_start"]) - ANCHOR_LEAD
+        except Exception: start_dt = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    if end_dt is None and valid_rc: end_dt = _parse(valid_rc[-1]["date"])
+    if end_dt is None: end_dt = start_dt + timedelta(hours=3)
+
+    # location files count seconds from start_dt: record it so the viewer knows what t=0 means
+    meta["loc_anchor_utc"] = start_dt.isoformat()
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+    stale = (old_anchor != meta["loc_anchor_utc"])   # files from an earlier anchor must be rebuilt
+    if stale and any(loc_dir.glob("*.json")): print("anchor changed - refetching location files")
 
     outline_file = out_dir / "outline.json"
     if not outline_file.exists() or force:
@@ -153,7 +177,7 @@ def main():
 
     for dn in driver_nums:
         loc_file = loc_dir / f"{dn}.json"
-        if loc_file.exists() and not force: continue
+        if loc_file.exists() and not force and not stale: continue
         all_samples, cur = [], start_dt
         while cur < end_dt:
             nxt = min(cur + window, end_dt)
