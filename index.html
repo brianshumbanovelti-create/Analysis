@@ -45,6 +45,10 @@
   .session .names { min-width: 0; }
   .session .s-title { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .session .s-sub { display: block; font-size: 13px; color: var(--dim); margin-top: 3px; min-height: 16px; font-variant-numeric: tabular-nums; }
+  .s-sub .tclock { color: var(--muted); }
+  .rc-tz { font-size: 12px; color: #888; padding: 2px 0 10px; }
+  .rc-note { display: inline-block; margin-left: 6px; font-size: 12px; color: #9fb3ff; white-space: nowrap; }
+  .rc-jump { margin-left: 6px; padding: 2px 8px; font-size: 12px; font-family: inherit; color: #eef1f8; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; cursor: pointer; }
   .s-sub .sep { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--muted); margin: 0 8px; vertical-align: middle; }
   .session svg { flex: none; margin-top: 9px; }
   .session select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; font-family: inherit; cursor: pointer; }
@@ -278,7 +282,7 @@
       <div class="session">
         <span class="names">
           <span class="s-title" id="sessionTitle">Loading…</span>
-          <span class="s-sub"><span id="sessionSub"></span><i class="sep"></i><span id="timeDisplay">00:00:00</span></span>
+          <span class="s-sub"><span id="sessionSub"></span><i class="sep"></i><span id="timeDisplay">00:00:00</span><i class="sep"></i><span id="trackClock" class="tclock"></span></span>
         </span>
         <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#a6b0c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <select id="sessionSelect" disabled aria-label="Choose race"><option>Loading…</option></select>
@@ -426,7 +430,7 @@
     rcBtn: document.getElementById("rcStrip"), speedBtn: document.getElementById("speedBtn"), lapTicks: document.getElementById("lapTicks"),
     railFill: document.getElementById("railFill"), railThumb: document.getElementById("railThumb"),
     sessionTitle: document.getElementById("sessionTitle"), sessionSub: document.getElementById("sessionSub"),
-    timeDisplay: document.getElementById("timeDisplay"), lapCounter: document.getElementById("lapCounter"), 
+    timeDisplay: document.getElementById("timeDisplay"), trackClock: document.getElementById("trackClock"), lapCounter: document.getElementById("lapCounter"), 
     statusLabel: document.getElementById("statusLabel"), rcTime: document.getElementById("rcTime"), rcMsg: document.getElementById("rcMsg"), 
     progressWrap: document.getElementById("progressWrap"), progressBar: document.getElementById("progressBar"), 
     rankingsList: document.getElementById("overlayRankingsList"), 
@@ -451,7 +455,8 @@
     activeRC: null, rcTimeout: null, lastFlagState: null,
     currentModalDriver: null, currentModalTab: 'laps', raceStartT: null,
     tgCondition: 'green', tgDriver: null, _stuck: {}, speed: 1, order: [], expandedAnalysisLap: null,
-    lapTimeDrivers: [], duelDrivers: null, lapsByDriver: {}, _rcIdx: -2, _rcLen: -1, tab: 1
+    lapTimeDrivers: [], duelDrivers: null, lapsByDriver: {}, _rcIdx: -2, _rcLen: -1, tab: 1,
+    tzOffsetMs: null, tzInferred: false, locShiftSec: 0, firstStartT: null
   };
   
   var animationId = null;
@@ -580,10 +585,86 @@
     els.lapTicks.innerHTML = html;
   }
 
+  // ===== TRACK CLOCK + RACE-CONTROL TIMES =====
+  // t=0 of the replay is the first "SESSION STARTED" minus ANCHOR_LEAD_MS (matches fetch_session.py).
+  var ANCHOR_LEAD_MS = 120000, END_TAIL_MS = 180000;
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  // OpenF1 gives the circuit's offset from UTC as text such as "03:00:00" or "-08:00:00"
+  function parseGmtOffsetMs(v) {
+    if (typeof v !== "string") return null;
+    var mt = v.trim().match(/^([+-])?(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!mt) return null;
+    return (mt[1] === "-" ? -1 : 1) * ((+mt[2]) * 3600 + (+mt[3]) * 60 + (+(mt[4] || 0))) * 1000;
+  }
+
+  // The clock-time pattern for announcements: "AT 21:53" or "AT 2153" (not "AT 20:22:26", which has seconds)
+  var ANNOUNCE_RE = /\bAT\s+([01]?\d|2[0-3]):?([0-5]\d)(?![\d:.])/i;
+
+  function median(a) { a = a.slice().sort(function(x, y) { return x - y; }); return a[Math.floor(a.length / 2)]; }
+  function wrapDay(sec) { return ((sec + 43200) % 86400 + 86400) % 86400 - 43200; }   // into [-12h, +12h)
+  function utcSecOfDay(ms) { var d = new Date(ms); return d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds(); }
+
+  // Fallback for sessions saved before gmt_offset was stored: work the offset out from the messages themselves.
+  // 1) messages quoting a track clock time with seconds ("... LAP 3 20:05:05"): posted seconds after that moment
+  // 2) "Q2 WILL START AT 20:27" followed by the SESSION STARTED stamped at exactly that minute
+  function inferOffsetMs(rc) {
+    var deltas = [];
+    rc.forEach(function(m) {
+      if (!m.date || !m.message) return;
+      var x = m.message.match(/(?:^|[^\d:.])([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?![\d:.])/);
+      if (!x) return;
+      deltas.push(wrapDay((+x[1]) * 3600 + (+x[2]) * 60 + (+x[3]) - utcSecOfDay(new Date(m.date).getTime())));
+    });
+    if (deltas.length >= 3) return Math.round(median(deltas) / 900) * 900 * 1000;
+    var diffs = [];
+    rc.forEach(function(m, i) {
+      var x = m.message && m.message.match(ANNOUNCE_RE);
+      if (!x) return;
+      var announced = (+x[1]) * 3600 + (+x[2]) * 60, t0 = new Date(m.date).getTime();
+      for (var j = i + 1; j < rc.length; j++) {
+        var tj = new Date(rc[j].date).getTime();
+        if (tj - t0 > 5400000) break;
+        if ((rc[j].message || "").toUpperCase().trim() === "SESSION STARTED") { diffs.push(wrapDay(announced - utcSecOfDay(tj))); break; }
+      }
+    });
+    if (diffs.length) return Math.round(median(diffs) / 900) * 900 * 1000;
+    return null;
+  }
+
+  function trackClock(ms) {
+    var d = new Date(ms + (state.tzOffsetMs || 0));
+    return pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes()) + ":" + pad2(d.getUTCSeconds());
+  }
+  function fmtOffset(ms) {
+    var mins = Math.round(ms / 60000), a = Math.abs(mins);
+    return "UTC" + (mins < 0 ? "\u2212" : "+") + Math.floor(a / 60) + (a % 60 ? ":" + pad2(a % 60) : "");
+  }
+
+  // "Q2 WILL START AT 21:53" -> the real moment (UTC ms) it refers to, or null. Fails safe: no match, no note.
+  function announcedMs(m) {
+    if (state.tzOffsetMs === null || !m.message || !m.date) return null;
+    var x = m.message.match(ANNOUNCE_RE);
+    if (!x) return null;
+    var posted = new Date(m.date).getTime(), off = state.tzOffsetMs;
+    var target = Math.floor((posted + off) / 86400000) * 86400000 + ((+x[1]) * 3600 + (+x[2]) * 60) * 1000 - off;
+    if (target < posted - 60000) target += 86400000;     // a time that already passed today means tomorrow
+    return (target - posted > 21600000) ? null : target;  // announcements are minutes-to-hours ahead; anything else is not one
+  }
+  function fmtIn(sec) {
+    if (sec < 1) return "now";
+    if (sec < 60) return "in " + sec + "s";
+    if (sec < 3600) return "in " + Math.floor(sec / 60) + "m " + pad2(sec % 60) + "s";
+    return "in " + Math.floor(sec / 3600) + "h " + pad2(Math.floor((sec % 3600) / 60)) + "m";
+  }
+
   function updateTimeDisplay() {
     updateWeather();
-    // race clock: time since lights out (or since the start of the data for other sessions)
-    var base = (state.sessionType === "race" && state.raceStartT !== null) ? state.raceStartT : 0;
+    // clock next to it: the real time at the circuit
+    var tc = trackClock(state.sessionStartMs + state.currentTime * 1000) + (state.tzOffsetMs === null ? " UTC" : " track");
+    if (els.trackClock.textContent !== tc) els.trackClock.textContent = tc;
+    // playback clock: time since lights out (race) / since the session started (other sessions)
+    var base = (state.sessionType === "race" && state.raceStartT !== null) ? state.raceStartT : (state.firstStartT || 0);
     var elapsed = Math.max(0, Math.floor(state.currentTime - base));
     var hh = Math.floor(elapsed / 3600), mm = Math.floor((elapsed % 3600) / 60), ss = elapsed % 60;
     var clock = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
@@ -671,6 +752,8 @@
     state.q1Ended = false; state.q2Ended = false; state.q1Eliminated = []; state.q2Eliminated = [];
     state.segments = []; state.qEndT = {};
     state.lastFlagState = null; state.raceStartT = null; closeModal();
+    state.tzOffsetMs = null; state.tzInferred = false; state.locShiftSec = 0; state.firstStartT = null;
+    els.trackClock.textContent = "";
     state.lapTimeDrivers = []; state.duelDrivers = null; state.lapsByDriver = {}; state._rcIdx = -2; state._rcLen = -1;
     els.lapCounter.parentNode.style.display = "none"; updateRCStrip();
     updateMeter();
@@ -699,16 +782,36 @@
       state.sessionType = (!timedSession && (sName.includes("race") || sName.includes("sprint"))) ? "race" : "qualifying";
 
       state.sessionStartMs = new Date(meta.date_start).getTime();
+      var locBaseMs = state.sessionStartMs;       // what t=0 means inside the saved location files
+      var sStart = null, sEnd = null;              // first SESSION STARTED / last SESSION FINISHED (ms)
       
       if (state.raceControl.length > 0) {
-        state.sessionStartMs = new Date(state.raceControl[0].date).getTime();
-        var endMs = new Date(state.raceControl[state.raceControl.length-1].date).getTime();
+        var rcFirstMs = new Date(state.raceControl[0].date).getTime();
+        var rcLastMs = new Date(state.raceControl[state.raceControl.length-1].date).getTime();
+        // files saved by the new fetch say where their t=0 is; older files start at the first message
+        locBaseMs = meta.loc_anchor_utc ? new Date(meta.loc_anchor_utc).getTime() : rcFirstMs;
+        state.raceControl.forEach(m => {
+          var u = (m.message || "").toUpperCase().trim(), ms = new Date(m.date).getTime();
+          if (u === "SESSION STARTED" && sStart === null) sStart = ms;
+          if (u === "SESSION FINISHED") sEnd = ms;
+        });
+        state.sessionStartMs = (sStart !== null) ? sStart - ANCHOR_LEAD_MS : rcFirstMs;
+        var endMs = (sEnd !== null) ? sEnd + END_TAIL_MS : rcLastMs;
+        if (!meta.loc_anchor_utc) endMs = Math.min(endMs, rcLastMs);   // older files hold no data past the last message
         state.sessionLength = (endMs - state.sessionStartMs) / 1000;
       } else {
         state.sessionLength = (new Date(meta.date_end).getTime() - state.sessionStartMs) / 1000;
       }
+      state.locShiftSec = (state.sessionStartMs - locBaseMs) / 1000;
+      state.firstStartT = (sStart !== null) ? (sStart - state.sessionStartMs) / 1000 : null;
 
       state.raceControl.forEach(m => { m._t = (new Date(m.date).getTime() - state.sessionStartMs) / 1000; });
+
+      state.tzOffsetMs = parseGmtOffsetMs(meta.gmt_offset); state.tzInferred = false;
+      if (state.tzOffsetMs === null) {
+        var inferred = inferOffsetMs(state.raceControl);
+        if (inferred !== null) { state.tzOffsetMs = inferred; state.tzInferred = true; }
+      }
       state.weather = (Array.isArray(results[7]) ? results[7] : [])
         .filter(x => x && x.date)
         .map(x => Object.assign({}, x, { t: (new Date(x.date).getTime() - state.sessionStartMs) / 1000 }))
@@ -765,6 +868,8 @@
         }
       });
       if (activeSC) state.scPeriods.push(activeSC);
+      // Races have no "LIGHTS OUT" message: their single SESSION STARTED is the start (lap 1 starts there)
+      if (state.raceStartT === null && state.sessionType === "race" && state.firstStartT !== null) state.raceStartT = state.firstStartT;
 
       state.scPeriods.forEach(p => {
         var cls = p.type === "SC" ? "sc" : "vsc";
@@ -841,11 +946,20 @@
         arr.forEach((l, j) => { if (!l.lap_duration) l._t_end = arr[j + 1] ? arr[j + 1]._t_start : Infinity; });
       });
 
+      // older files count from the first race-control message; move them onto the new t=0 and drop what precedes it
+      function shiftLocation(d) {
+        var sh = state.locShiftSec;
+        if (!sh || !Array.isArray(d)) return d;
+        var out = [];
+        for (var i = 0; i < d.length; i++) { var t = d[i][0] - sh; if (t >= -2) out.push([t, d[i][1], d[i][2]]); }
+        return out;
+      }
+
       var loaded = 0, total = state.driverOrder.length;
       function next() {
         if (loaded >= total) return finish();
         var dn = state.driverOrder[loaded].driver_number;
-        fetchJSON(`data/${key}/location/${dn}.json`).then(d => state.drivers[dn].data = d).catch(e => console.warn(e)).finally(() => {
+        fetchJSON(`data/${key}/location/${dn}.json`).then(d => { state.drivers[dn].data = shiftLocation(d); }).catch(e => console.warn(e)).finally(() => {
           loaded++; els.progressBar.style.width = Math.round((loaded/total)*100) + "%"; next();
         });
       }
@@ -2019,7 +2133,7 @@
       els.rcTime.textContent = "";
       els.rcMsg.textContent = rc.length ? "No messages yet" : "Race control";
     } else {
-      els.rcTime.textContent = new Date(rc[idx].date).toTimeString().slice(0, 8);
+      els.rcTime.textContent = trackClock(new Date(rc[idx].date).getTime());
       els.rcMsg.textContent = rc[idx].message || "";
     }
     if (els.rcOverlay.classList.contains("open")) renderRCOverlay();
@@ -2041,12 +2155,20 @@
       }
     });
     
-    var html = "";
+    var html = state.tzOffsetMs === null
+      ? `<div class="rc-tz">Times in UTC (track offset unknown)</div>`
+      : `<div class="rc-tz">Track time \u00b7 ${fmtOffset(state.tzOffsetMs)}${state.tzInferred ? " (estimated)" : ""}</div>`;
     if (allMsgs.length === 0) html += `<div class="rc-text" style="color:#666; margin-bottom:16px;">No messages yet.</div>`;
     else {
       allMsgs.forEach(m => {
-        var time = new Date(m.date).toTimeString().slice(0, 8);
-        html += `<div class="rc-row"><span class="rc-time">${time}</span><span class="rc-text">${m.message}</span></div>`;
+        var postedMs = new Date(m.date).getTime(), time = trackClock(postedMs);
+        var tgt = announcedMs(m), extra = "";
+        if (tgt !== null) {
+          extra = `<span class="rc-note">${fmtIn(Math.round((tgt - postedMs) / 1000))}</span>`;
+          var tt = (tgt - state.sessionStartMs) / 1000;
+          if (tt >= 0 && tt <= state.sessionLength) extra += `<button class="rc-jump" data-t="${tt.toFixed(1)}">go to ${trackClock(tgt)}</button>`;
+        }
+        html += `<div class="rc-row"><span class="rc-time">${time}</span><span class="rc-text">${m.message}${extra}</span></div>`;
       });
     }
     
@@ -2065,6 +2187,16 @@
 
   els.slider.addEventListener("input", () => {
     if (document.getElementById('trackGapsOverlay').classList.contains('open')) renderTrackGaps();
+  });
+
+  document.getElementById("rcResults").addEventListener("click", ev => {
+    var b = ev.target.closest ? ev.target.closest(".rc-jump") : null;
+    if (!b) return;
+    var t = parseFloat(b.getAttribute("data-t"));
+    if (isNaN(t)) return;
+    els.slider.value = t;
+    els.slider.dispatchEvent(new Event("input"));
+    closeRCOverlay();
   });
 
 })();
